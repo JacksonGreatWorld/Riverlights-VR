@@ -1,0 +1,7 @@
+/out/
+*.p12
+*.jks
+*.keystore
+*.idsig
+.DS_Store
+local.properties

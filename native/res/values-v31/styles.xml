@@ -1,0 +1,6 @@
+<resources>
+    <style name="Dawn" parent="DawnBase">
+        <item name="android:windowSplashScreenBackground">#092739</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/riverlights</item>
+    </style>
+</resources>
