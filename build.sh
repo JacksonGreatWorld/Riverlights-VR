@@ -33,8 +33,8 @@ cp "$b/jni/arm64-v8a/libopenxr_loader.so" "$b/lib/arm64-v8a/"
 "$bin/llvm-strip" --strip-unneeded "$b/lib/arm64-v8a/libriverlights.so"
 "$bt/aapt2" compile --dir native/res -o "$b/resources.zip"
 "$bt/aapt2" link --manifest native/AndroidManifest.xml -I "$sdk/platforms/android-35/android.jar" -o "$b/raw.apk" "$b/resources.zip"
-(cd "$b"; zip -X -q -0 -r raw.apk lib -x "*/.*")
-zip -X -q -6 -r -n .png:.jpg "$b/raw.apk" assets -x "*/.*"
+(cd "$b"; zip -D -X -q -0 -r raw.apk lib -x "*/.*")
+zip -D -X -q -6 -r -n .png:.jpg "$b/raw.apk" assets -x "*/.*"
 "$bt/zipalign" -P 16 -f 4 "$b/raw.apk" out/Link-VR-unsigned.apk
 "$bt/zipalign" -c -P 16 4 out/Link-VR-unsigned.apk
 "$bt/aapt" dump badging out/Link-VR-unsigned.apk | grep -E '^application-label:|^package:|^native-code:|^launchable-activity:'
