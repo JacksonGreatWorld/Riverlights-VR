@@ -1,47 +1,46 @@
-# 林克
+# 林克 · 空间版 0.4.5
 
-从晨光河湾起跳，乘风越过森林和河流。在 20 个区域收集光种、驱散雾灵，破解 20 座神庙的机关。
+这是面向 PICO 头显的 Android Spatial 工程，包名为 `com.jacksonworld.riverlights.spatial`。它和 0.4.3 使用不同的应用目录，进度各自保存。
 
-## 下载安装
+## 安装
 
-[下载《林克》0.4.3 · Android ARM64](./Link-VR-0.4.3.apk?raw=true) · [核对 SHA-256](./SHA256SUMS.txt)
+[下载 0.4.5 的独立签名 APK](https://github.com/JacksonGreatWorld/Riverlights-VR/releases/download/v0.4.5/Link-Spatial-0.4.5.apk) · [核对 SHA-256](./SHA256SUMS.txt) · [0.4.3 旧版](https://github.com/JacksonGreatWorld/Riverlights-VR/tree/827148982cf95e07c13d926018060db9a7260fdd)
 
-适用于支持 Android OpenXR、OpenGL ES 3 和左右手柄的 PICO VR 头显。请通过头显支持的本地安装方式安装。应用包名为 `com.jacksonworld.riverlights.vr`，本地进度保存在独立的应用目录内。
+需要 Android 15 或以上、支持 PICO Spatial SDK 6.1.9 和 OpenXR 的 arm64 头显，以及左右手柄。安装后请从应用库打开「林克 · 空间版」。独立签名包与平台签名包可能无法互相覆盖。更换安装渠道前请先确认签名和进度，卸载会移除本地存档。
 
-## 第一段旅程
+## 体验
 
-沿小路去收集两颗光种。前方若有雾灵，面向它等到金环出现，按右扳机施法。想去别处看看，可以从远行图直达其他区域。进入神庙后跟随提示穿环或解开机关，每座神庙完成后会得到一枚圣印。
+在空间窗口选一个地点，查看当地的实景预览、下一步目标和神庙，点「进入旷野」。初次推荐「晨光河湾」，沿小路收集两颗光种。下次打开可从已存区域继续。两次游玩之间会保留任务计数、圣印、所在区域和法器，限时挑战会重新开始。
 
 | 操作 | 手柄 |
 | --- | --- |
-| 移动与冲刺 | 左摇杆移动，按住 B 冲刺 |
-| 转身 | 右摇杆左右转向，下拨回头，按下回正 |
-| 跳跃与滑翔 | 捏左握把跳跃，下落时捏握把开伞 |
+| 移动、冲刺 | 推左摇杆，按住 B |
+| 转身、回头、回正 | 右摇杆左右转向，下拨回头，按下回正 |
+| 跳跃、滑翔 | 捏左握把跳跃，下落时再捏一次开伞 |
 | 攀爬 | 面向岩壁向前推左摇杆，同时按住左扳机 |
 | 交互 | 靠近苹果、营火或神庙入口按 A |
-| 切换法器与施法 | 按 X 切换，右扳机施法，在金翼旁可抓取翼片 |
-| 查看地图 | 短按 Y，左摇杆选区，按 A 传送，再按 Y 取消 |
-| 返回 | 长按 Y 离开神庙或回到最近的落脚点 |
+| 换法器、施法 | 按 X 切换，右扳机施法 |
+| 远行图 | 短按 Y，左摇杆选择，A 传送 |
+| 回到落脚点或离开神庙 | 长按 Y |
+| 返回空间窗口 | 同时按住 X 和 Y 约两秒 |
 
-游戏采用连续移动和转向，请在设定好的安全区内游玩。任务和圣印进度保存在本机，重新启动会回到上次所在区域的传送点。
+## 工程结构
 
-## 作品与素材
+- Android Spatial SDK 6.1.9 负责空间窗口、20 个地点的选区和进度显示。场景预览取自本工程的三维渲染。
+- 同一个 APK 内的非导出 GameActivity 在独立进程中使用 OpenXR 与 OpenGL ES 3，保留原来的双眼渲染、手柄和关卡。
+- 两端共用 `engine/src/Journal.h` 和 `SaveBook.h`。游戏进程原子写入应用私有目录的 `expedition-v1`，窗口在恢复时校验并读取。
+- 资源来源见 [Credits.md](Credits.md) 与 `app/src/main/assets/Sources.md`。
 
-这是独立开发的单人第三人称 VR 游戏，与任天堂及其旗下作品无关联。本仓库提供发布安装包及其校验信息。场景与角色素材来源和开放许可见[素材说明](./Credits.md)。应用内附 OpenXR 加载器许可及 CC0 素材说明。
+## 构建
 
-## 从源码构建
+使用 JDK 17、Android SDK 35 和根目录中的 Gradle 8.13。运行 `./gradlew assembleRelease`，输出 `app/build/outputs/apk/release/app-release-unsigned.apk`。默认使用随附的 arm64 库，无需在 Gradle 环节编译 C++。工程未包含签名密钥，真机安装前另行签名。
 
-这是 Android 原生 OpenXR 版本，包含完整 C++ 运行代码、着色器、已烘焙的游戏资源及自动化测试。可直接从仓库根目录构建，不需要编辑器、创作工具或私有仓库。
+修改原生代码后，在装有 NDK 28.2.13676358 的 macOS 或 Linux 上运行 `engine/rebuild.sh` 重新生成两个库，再执行 Gradle。脚本从 Maven Central 取 Khronos OpenXR Loader 1.1.49 并验证校验和及许可证。运行 `engine/check.sh` 可用 clang++ 和 glslangValidator 执行逻辑、数据及着色器检查。真机安装使用 `pico-cli app install <已签名的APK路径> --device <序列号> --replace`，启动使用 `pico-cli app launch com.jacksonworld.riverlights.spatial --device <序列号>`。
 
-在 Apple Silicon Mac 上准备 Xcode 命令行工具、JDK 17、Android SDK 35、Build Tools 35.0.0、NDK 28.2.13676358 和 glslangValidator。非默认 SDK 路径可用 `ANDROID_HOME`、`ANDROID_NDK_HOME` 指定。
+Vibe Lab 使用平台构建和签名。这里提供的 SHA-256 只适用于 GitHub 的独立签名包。
 
-```bash
-./build.sh
-```
+## 0.4.5 近景植被
 
-脚本从 Maven Central 获取 Khronos OpenXR Loader 1.1.49 并校验 SHA-256，运行七组本地测试，然后生成 `out/Link-VR-unsigned.apk`。自行安装该构建产物需要用自己的密钥签名。持有不同签名的安装包不能覆盖更新。需要直接体验时请使用本页的发布包。
-
-- `native/` 包含 OpenXR 主循环、手柄输入、场景绘制、任务、存档和 Android 配置。
-- `assets/` 包含运行所需的地形、模型、图像、着色器和第三方素材声明。
-- `generated/` 包含构建所用的任务、字形、关节动作和交互位置表。
-- `tests/` 包含移动、拼装、营火、滑翔、任务、神庙和存档测试。测试用固定时间步长检查逻辑，不代表头显显示帧率。
+- 草地按 8 米网格流式加载。细部草叶、阔叶、野花和基础草簇分别在距角色约 8、16、21.5 米处完成淡出。距离由左右眼共用，低精度档保留相同草根。地块中心在 29 米内加载，超过 30 米释放。
+- 混交林的近景树木使用真实树干、分枝、外缘针叶和阔叶。近景档按林块中心距角色 24 米启用，27 米退出。河湾原有果树与互动保持不变。
+- 本地 macOS 预览使用系统 OpenGL 与 Homebrew 的 libpng 和 jpeg-turbo。可通过 `engine/preview/render.sh` 检查 11 个机位，以及四个树种的索引、UV 和分档草根位置。执行 `engine/preview/catalog.sh` 可重绘空间选区图片并验证 20 个落点、121 个移动位置。仅需重烘焙枝叶纹理时运行 `engine/preview/bake.sh`。构建 Android APK 不依赖这些脚本。
